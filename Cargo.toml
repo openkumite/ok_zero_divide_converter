@@ -1,0 +1,41 @@
+[package]
+name = "ok_zero_divide_converter"
+version = "0.1.0"
+edition = "2024"
+description = "Converts your own Zero Divide disc image (PlayStation, USA, SLUS-00183) into a pack of its fighters, arenas, motions, pictures and sounds for OpenKumite"
+license = "MIT"
+publish = false
+
+[lib]
+path = "src/lib.rs"
+
+[[bin]]
+# the command line (README.md)
+name = "zd_convert"
+path = "src/main.rs"
+
+[dependencies]
+ok_converter_common = { git = "https://github.com/openkumite/ok_converter_common", branch = "main", default-features = false, features = ["disc", "psx"] }
+anyhow = "1"
+serde_json = { version = "1", features = ["preserve_order", "float_roundtrip"] }
+png = "0.18"
+# pinned: an update could change the output bits (the pack's fingerprint)
+libm = "=0.2.16"
+
+[dev-dependencies]
+cargo-husky = { version = "1.5.0", default-features = false, features = ["user-hooks"] }
+
+[lints.rust]
+unsafe_code = "forbid"
+
+[lints.clippy]
+unwrap_used = "deny"
+expect_used = "deny"
+panic = "deny"
+indexing_slicing = "deny"
+
+[profile.release]
+debug = 1
+
+[profile.dev]
+opt-level = 2
