@@ -91,7 +91,11 @@ impl Glb {
             })
         };
         let mut a = self.accessor(&le(v), v.len(), 5126, kind);
-        if let (Some(min), Some(max)) = (fold(f32::min), fold(f32::max)) {
+        // Signed zeros compare equal with f32::min/max, so the chosen sign can depend
+        // on the target. Use a total order to keep the JSON and pack fingerprint stable.
+        let min = fold(|a, b| if a.total_cmp(&b).is_lt() { a } else { b });
+        let max = fold(|a, b| if a.total_cmp(&b).is_gt() { a } else { b });
+        if let (Some(min), Some(max)) = (min, max) {
             set(&mut a, "min", json!(min.as_slice()));
             set(&mut a, "max", json!(max.as_slice()));
         }
@@ -231,5 +235,19 @@ impl Animation {
     pub fn track(&mut self, times: usize, values: usize, node: usize, path: &str) {
         let sampler = push(&mut self.samplers, json!({"input": times, "output": values}));
         self.channels.push(json!({"sampler": sampler, "target": {"node": node, "path": path}}));
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn morph_bounds_order_signed_zeros() {
+        let mut g = Glb::default();
+        let i = g.positions(&[[0.0, -0.0, 1.0], [-0.0, 0.0, -1.0]]);
+        let bounds = g.accessors.get(i).map(Value::to_string).unwrap_or_default();
+        assert!(bounds.contains(r#""min":[-0.0,-0.0,-1.0]"#), "{bounds}");
+        assert!(bounds.contains(r#""max":[0.0,0.0,1.0]"#), "{bounds}");
     }
 }
