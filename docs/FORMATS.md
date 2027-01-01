@@ -65,7 +65,8 @@ is only where the one before it leads.
 | 10 | the props' places |
 | 11 | the props (TMD) |
 | 14 | arena 2: vertex animation of the first prop |
-| 15 | arena 2: the flying creature; arenas 6 and 7: sprites (not converted) |
+| 15 | arena 2: the flying creature; arena 6: the birds, arena 7: the candles' fire (sprites, not converted) |
+| 16 | arena 6: the long neck behind the trees (sprites, not converted) |
 | 17 | arena 6: a hidden object |
 | 19 | LZ: the backdrop's picture, at (640, 256), its palette at (0, 490) |
 | 21-24 | LZ: textures (TIM) |

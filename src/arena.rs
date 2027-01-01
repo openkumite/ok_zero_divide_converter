@@ -193,10 +193,13 @@ fn grid(g: &mut Glb) {
     g.root(json!({"name": "grid", "mesh": mesh}));
 }
 
-/// The picture the game scrolls behind the arena, on a cylinder: a pixel is 1/4096 of a turn. Its height is by eye.
+/// The picture the game scrolls behind the arena, on a cylinder. Seen from the ring through the game's lens, 240 lines
+/// from 256 lines away, a pixel is as large as the screen's, and the heights fit the game's in arenas 1, 6 and 8.
 fn backdrop(g: &mut Glb, vram: &Vram, b: &[u8]) -> Result<()> {
-    const RADIUS: f32 = 110.0;
-    const PIXEL: f32 = RADIUS * TAU / 4096.0 * 1.6;
+    const RADIUS: f32 = 200.0;
+    const PIXEL: f32 = RADIUS / 256.0;
+    /// Around: the nearest to the screen's pixels that closes.
+    const TURN: f32 = 3072.0;
     const SIDES: u16 = 64;
     let kind = u32_at(b, 0)?;
     let [offset, rows]: [f32; 2] = [i32_at(b, 4)? as f32, i32_at(b, 8)? as f32];
@@ -211,14 +214,14 @@ fn backdrop(g: &mut Glb, vram: &Vram, b: &[u8]) -> Result<()> {
         0x40 => (256, 256, page, rows),
         _ => (256, 256, page, 256.0),
     };
-    let top = (120.0 - (offset - 160.0)) * PIXEL;
+    let top = (offset - 31.0) * PIXEL;
     let (mut positions, mut uvs, mut indices) = (Vec::new(), Vec::new(), Vec::new());
     for i in 0..=SIDES {
         let part = f32::from(i) / f32::from(SIDES);
         let (sin, cos) = libm::sincosf(part * TAU);
         for (y, v) in [(top, 0.0), (top - rows * PIXEL, 1.0)] {
             positions.push([sin * RADIUS, y, -cos * RADIUS]);
-            uvs.push([part * 4096.0 / width as f32, v]);
+            uvs.push([part * TURN / width as f32, v]);
         }
         if i < SIDES {
             indices.extend([0, 1, 2, 2, 1, 3].map(|k| i * 2 + k));
