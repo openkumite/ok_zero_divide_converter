@@ -58,7 +58,7 @@ It writes through `ok_converter_common::io::Vfs`, starts no thread when `Ctx::jo
 - The names of motions and arenas: the disc files read so far have none, so they are numbered.
 - The seven other colour sets of each costume, the arenas' palette cycling, the sprite animations of arenas 6 and 7, the
   shuffling video tiles of arena 10.
-- 16 raw pictures of XTAL's ending (`SYS/XTALED.DAT`, section 4): their size is not known.
+- 16 raw pictures of XTAL's ending (`SYS/XTALED.DAT`, section 4): strips of 32 x 256 that make one picture; not exported.
 - By eye: the backdrops' height, the place of arena 2's creature and of arena 6's hidden object.
 - Other releases of the game (Japan, Europe).
 
