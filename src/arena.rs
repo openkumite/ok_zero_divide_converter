@@ -175,11 +175,13 @@ fn secret(scene: &mut Scene, b: &[u8]) -> Result<()> {
 
 /// Arena 10's ring: 13x13 cells of green lines, which the game draws without a model.
 fn grid(g: &mut Glb) {
-    const HALF: f32 = 3000.0;
-    let lines = (0..14).flat_map(|i| {
-        let at = HALF - i as f32 * (HALF * 2.0 / 13.0);
-        [[at, 0.0, HALF], [at, 0.0, -HALF], [HALF, 0.0, at], [-HALF, 0.0, at]].map(position)
-    });
+    /// Measured in the running game: less than half of any other ring.
+    const HALF: f32 = 1365.0;
+    let spot = |i: u8| HALF - f32::from(i) * (HALF * 2.0 / 13.0);
+    // a piece for each cell, as each end has its own brightness
+    let lines = (0..14)
+        .flat_map(|i| (0..13).map(move |k| [i, k, k + 1].map(spot)))
+        .flat_map(|[at, from, to]| [[at, 0.0, from], [at, 0.0, to], [from, 0.0, at], [to, 0.0, at]].map(position));
     let lines: Vec<[f32; 3]> = lines.collect();
     let indices: Vec<u16> = (0..).take(lines.len()).collect();
     let material = g.material(json!({
